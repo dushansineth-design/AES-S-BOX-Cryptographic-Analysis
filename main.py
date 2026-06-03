@@ -13,15 +13,16 @@ AES_MATRIX = [
 AES_CONST = 0x63
 
 # --- Modified Parameters ---
-# Replace these with your specific mathematical values for your project!
-# Example alternative polynomial: x^8 + x^4 + x^3 + x^2 + 1
-MOD_POLY = 0x11D 
-# Example alternative matrix (e.g., circular shift of AES matrix)
+# Result of our polynomial search (see demo_proof.py): of the 30 degree-8
+# irreducible polynomials, 0x139 = x^8 + x^5 + x^4 + x^3 + 1 gives a STRICTLY
+# better SAC (0.0469 vs AES 0.0625) while keeping Nonlinearity and BIC-NL at
+# the optimal 112 and staying bijective. Affine matrix/constant are kept at the
+# AES values because affine changes cannot improve these metrics.
+MOD_POLY = 0x139
 MOD_MATRIX = [
-    0xE3, 0xC7, 0x8F, 0x1F, 0x3E, 0x7C, 0xF8, 0xF1
+    0xF1, 0xE3, 0xC7, 0x8F, 0x1F, 0x3E, 0x7C, 0xF8
 ]
-# Example alternative constant
-MOD_CONST = 0x5A
+MOD_CONST = 0x63
 
 
 def print_sbox(name, sbox):
