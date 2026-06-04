@@ -1,5 +1,3 @@
-
-
 import random
 from sbox_gen import generate_sbox
 from metrics import (
@@ -63,7 +61,7 @@ def random_invertible_matrix(rng):
 
 def main():
     print("=" * 64)
-    print(" DEMONSTRATION: affine + polynomial changes cannot beat AES")
+    print(" DEMONSTRATION: what can and cannot be improved over AES")
     print("=" * 64)
 
     # --- Baseline ---
@@ -95,11 +93,13 @@ def main():
     print("\n" + "=" * 64)
     print(" CONCLUSION")
     print("=" * 64)
-    print(" Every valid variant lands on the SAME numbers as AES:")
-    print("   Nonlinearity = 112, SAC max-dev = 0.0625, BIC-NL = 112.")
-    print(" => The affine map and polynomial choice change the TABLE's")
-    print("    appearance, NOT its cryptographic strength. AES is already")
-    print("    optimal for the inversion-based construction.")
+    print(" Nonlinearity and BIC-NL are ALWAYS 112 across every variant:")
+    print("   they are invariant -> AES is already optimal and unbeatable.")
+    print(" The affine map (Experiment 2) never changes any metric.")
+    print(" BUT the irreducible polynomial (Experiment 1) can lower SAC:")
+    print("   the best polynomials reach SAC = 0.0469 vs AES 0.0625.")
+    print(" => Our improved design uses polynomial 0x139 for a better SAC")
+    print("    while keeping Nonlinearity / Linearity / DDT optimal.")
     print("=" * 64)
 
 

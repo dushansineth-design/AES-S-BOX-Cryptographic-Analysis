@@ -1,3 +1,5 @@
+from gf28 import parity
+
 def fwht(a):
     """Fast Walsh-Hadamard Transform in-place."""
     h = 1
@@ -22,12 +24,6 @@ def boolean_nonlinearity(f):
     max_abs_wht = max(abs(x) for x in a)
     # n = 8, so 2^(n-1) = 128
     return 128 - max_abs_wht // 2
-
-def parity(x):
-    x ^= x >> 4
-    x ^= x >> 2
-    x ^= x >> 1
-    return x & 1
 
 def calculate_nonlinearity(sbox):
     """
@@ -103,3 +99,47 @@ def calculate_bic_sac(sbox):
                 if dev > max_dev:
                     max_dev = dev
     return max_dev
+
+
+def calculate_differential_uniformity(sbox):
+    """
+    Computes the Differential Uniformity of the S-Box.
+
+    This is the largest entry in the Difference Distribution Table (DDT), i.e.
+    the maximum number of input pairs (x, x XOR a) that produce the same output
+    difference b, over all non-zero input differences a.
+
+    It directly measures resistance to DIFFERENTIAL cryptanalysis:
+    LOWER is better. The standard AES S-Box achieves the optimal value of 4.
+    """
+    max_count = 0
+    for a in range(1, 256):  # non-zero input difference
+        counts = [0] * 256
+        for x in range(256):
+            b = sbox[x] ^ sbox[x ^ a]  # output difference
+            counts[b] += 1
+        row_max = max(counts)
+        if row_max > max_count:
+            max_count = row_max
+    return max_count
+
+
+def calculate_linearity(sbox):
+    """
+    Computes the Linearity of the S-Box, i.e. the largest absolute value in the
+    Linear Approximation Table (LAT) over all non-trivial input/output masks.
+
+    It directly measures resistance to LINEAR cryptanalysis:
+    LOWER is better. The standard AES S-Box achieves the value 32.
+
+    (Note: linearity and nonlinearity are related by  nonlinearity = 128 - L/2.)
+    """
+    max_abs = 0
+    for b in range(1, 256):           # output mask
+        # Build the +/-1 sign vector of the boolean function (b . S(x))
+        signs = [1 if parity(b & sbox[x]) == 0 else -1 for x in range(256)]
+        fwht(signs)                   # Walsh spectrum over all input masks a
+        local_max = max(abs(v) for v in signs)
+        if local_max > max_abs:
+            max_abs = local_max
+    return max_abs

@@ -1,3 +1,10 @@
+def parity(x):
+    """Returns the parity (XOR of all bits) of an 8-bit integer: 0 or 1."""
+    x ^= x >> 4
+    x ^= x >> 2
+    x ^= x >> 1
+    return x & 1
+
 def multiply(a, b, poly):
     """
     Multiplies two numbers in GF(2^8) modulo a given irreducible polynomial.

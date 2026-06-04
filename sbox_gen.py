@@ -1,11 +1,4 @@
-from gf28 import inverse
-
-def parity(x):
-    """Calculates the parity of an 8-bit integer."""
-    x ^= x >> 4
-    x ^= x >> 2
-    x ^= x >> 1
-    return x & 1
+from gf28 import inverse, parity
 
 def apply_affine_transform(byte, matrix, constant):
     """

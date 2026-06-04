@@ -199,8 +199,25 @@ We grade each S-Box with 3 standard cryptographic tests. All are in
   - **BIC-Nonlinearity** (`calculate_bic_nl`) — higher is better; AES = 112.
   - **BIC-SAC** (`calculate_bic_sac`) — closer to 0 is better; AES = 0.0625.
 
-> Together these three measure resistance to the two big attack families:
-> **linear** (nonlinearity) and **differential** (SAC/BIC) cryptanalysis.
+### D) Differential Uniformity — *lower is better*  (DDT)
+- **Plain meaning:** the single most important measure of **differential
+  cryptanalysis** resistance. It is the largest entry in the **Difference
+  Distribution Table (DDT)** — for every input difference `a`, count how many
+  input pairs give each output difference `b`; the biggest count is the
+  differential uniformity.
+- **AES = 4** (the optimal value for an 8-bit S-Box). Lower = harder to attack.
+- Code: `calculate_differential_uniformity`.
+
+### E) Linearity — *lower is better*  (LAT)
+- **Plain meaning:** the most important measure of **linear cryptanalysis**
+  resistance. It is the largest absolute value in the **Linear Approximation
+  Table (LAT)**.
+- **AES = 32.** It is the twin of nonlinearity:  `nonlinearity = 128 − Linearity/2`.
+- Code: `calculate_linearity`.
+
+> Together these measure resistance to the two big attack families:
+> **linear** cryptanalysis (Nonlinearity ↑ / Linearity ↓) and **differential**
+> cryptanalysis (Differential Uniformity ↓, plus SAC/BIC).
 
 ---
 
@@ -231,10 +248,15 @@ This search is the script [`demo_proof.py`](demo_proof.py). It runs:
 | Metric | Standard AES | Improved (0x139) | Verdict |
 |---|---|---|---|
 | Bijective | Yes | Yes | ✅ both valid |
-| Nonlinearity | 112 | 112 | tie (optimal) |
-| **SAC max deviation** | **0.0625** | **0.0469** | ✅ **improved (25% closer to ideal)** |
-| BIC-Nonlinearity | 112 | 112 | tie (optimal) |
-| BIC-SAC | 0.0625 | 0.0625 | tie |
+| Nonlinearity (↑) | 112 | 112 | tie (optimal) |
+| Linearity / LAT (↓) | 32 | 32 | tie (optimal) |
+| Differential Uniformity / DDT (↓) | 4 | 4 | tie (optimal) |
+| **SAC max deviation (↓)** | **0.0625** | **0.0469** | ✅ **improved (25% closer to ideal)** |
+| BIC-Nonlinearity (↑) | 112 | 112 | tie (optimal) |
+| BIC-SAC (↓) | 0.0625 | 0.0625 | tie |
+
+> The improved S-Box keeps the **optimal** linear (Linearity 32) and differential
+> (DU 4) resistance — it does **not** trade those away to gain the SAC improvement.
 
 ### What the proof showed
 - Across **all 30 polynomials** and **50 random affine maps**, the
@@ -266,8 +288,9 @@ This search is the script [`demo_proof.py`](demo_proof.py). It runs:
 |---|---|
 | [`gf28.py`](gf28.py) | The GF(2⁸) math engine: `multiply()` and `inverse()`. |
 | [`sbox_gen.py`](sbox_gen.py) | Builds an S-Box from (polynomial, matrix, constant): `apply_affine_transform()`, `generate_sbox()`. |
-| [`metrics.py`](metrics.py) | The 3 metrics: `calculate_nonlinearity`, `calculate_sac`, `calculate_bic_nl`, `calculate_bic_sac` (uses `fwht` = Walsh-Hadamard transform). |
+| [`metrics.py`](metrics.py) | All metrics: `calculate_nonlinearity`, `calculate_linearity` (LAT), `calculate_differential_uniformity` (DDT), `calculate_sac`, `calculate_bic_nl`, `calculate_bic_sac` (uses `fwht` = Walsh-Hadamard transform). |
 | [`main.py`](main.py) | Builds standard + improved S-Boxes and prints the comparison table. |
+| [`verify.py`](verify.py) | Self-test: proves the standard S-Box equals the official FIPS-197 table and reproduces all reference metrics. |
 | [`demo_proof.py`](demo_proof.py) | The proof: sweeps all 30 polynomials + 50 random affine maps to show nonlinearity is invariant and SAC can improve. |
 | [`index.html`](index.html) | Interactive web visualization (system diagram, live byte tracer, score card, bar chart, live proof). Runs offline in any browser. |
 | `NOTES.md` | This document. |
@@ -279,13 +302,16 @@ This search is the script [`demo_proof.py`](demo_proof.py). It runs:
 **Requirements:** Python 3 (no external libraries needed).
 
 ```powershell
-# 1. Build both S-Boxes and see the comparison
+# 1. Verify correctness (proves our S-Box == official FIPS-197 table)
+python verify.py
+
+# 2. Build both S-Boxes and see the full comparison
 python main.py
 
-# 2. Run the proof (sweeps all polynomials + random affine maps)
+# 3. Run the proof (sweeps all polynomials + random affine maps)
 python demo_proof.py
 
-# 3. Open the interactive visualization
+# 4. Open the interactive visualization
 start index.html
 ```
 
