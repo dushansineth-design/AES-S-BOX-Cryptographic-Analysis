@@ -1,10 +1,7 @@
 from gf28 import inverse, parity
 
 def apply_affine_transform(byte, matrix, constant):
-    """
-    Applies the affine transformation to a byte.
-    matrix is a list of 8 integers, where each integer represents a row of the matrix.
-    """
+    
     out_byte = 0
     for i in range(8):
         row_mask = matrix[i]
@@ -17,10 +14,7 @@ def apply_affine_transform(byte, matrix, constant):
     return out_byte
 
 def generate_sbox(poly, matrix, constant):
-    """
-    Generates an 8x8 S-Box (256 elements) given the GF(2^8) irreducible polynomial,
-    the affine transformation matrix, and the additive constant.
-    """
+    
     sbox = []
     for i in range(256):
         inv = inverse(i, poly)

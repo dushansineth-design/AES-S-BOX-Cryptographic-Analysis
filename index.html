@@ -130,6 +130,28 @@
   .sbox div{background:rgba(2,6,23,.5);padding:4px 0;text-align:center;border-radius:4px;color:#cbd5e1}
   .sbox div.diff{background:rgba(251,146,60,.4);color:#fff;font-weight:600}
 
+  /* ---------- SubBytes visualization ---------- */
+  .sbv-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .sbv-layout{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;margin-top:22px}
+  @media(max-width:980px){.sbv-layout{grid-template-columns:1fr;justify-items:center}}
+  .state-wrap{text-align:center}
+  .state-wrap h5{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--muted);margin-bottom:10px}
+  .state{display:grid;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;gap:5px}
+  .state-cell{display:grid;place-items:center;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:rgba(2,6,23,.6);border:1px solid var(--border);color:#cfe0f5}
+  .state-cell.in{cursor:pointer;transition:transform .12s,border-color .12s}
+  .state-cell.in:hover{transform:scale(1.08);border-color:var(--teal)}
+  .state-cell.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(45,212,191,.45);color:#fff}
+  .state-cell.out{color:var(--orange);font-weight:600}
+  .state-cell.empty{color:#3a475c;font-weight:400}
+  .sbv-sbox{display:grid;grid-template-columns:repeat(17,1fr);gap:2px;min-width:360px}
+  .sbv-sbox .c{font-family:'JetBrains Mono',monospace;font-size:9px;text-align:center;padding:3px 0;border-radius:3px;
+    background:rgba(2,6,23,.5);color:#8fa1bd}
+  .sbv-sbox .c.hdr{background:transparent;color:var(--blue);font-weight:700}
+  .sbv-sbox .c.hl-row{background:rgba(56,189,248,.20);color:#dbeafe}
+  .sbv-sbox .c.hl-col{background:rgba(167,139,250,.20);color:#ede9fe}
+  .sbv-sbox .c.hl-cell{background:var(--orange);color:#1a1207;font-weight:700;box-shadow:0 0 12px rgba(251,146,60,.75)}
+
   /* ---------- proof ---------- */
   #proofOut{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);
     white-space:pre-wrap;background:rgba(2,6,23,.6);padding:16px;border-radius:12px;border:1px solid var(--border);min-height:34px}
@@ -218,11 +240,39 @@
     </div>
   </section>
 
+  <!-- ===== SUBBYTES VISUALIZATION ===== -->
+  <section data-aos="fade-up">
+    <div class="sec-head">
+      <div class="sec-ico"><i class="fa-solid fa-table-cells-large"></i></div>
+      <div><h2>2 · SubBytes — How the S-Box Works in AES</h2></div>
+    </div>
+    <p class="sub">AES lays 16 bytes in a 4×4 <b>state</b>. For each byte the high nibble selects the S-Box <b>row (x)</b> and the low nibble the <b>column (y)</b>. Click any input cell to see the substitution.</p>
+    <div class="card">
+      <div class="sbv-controls">
+        <div class="field" style="max-width:280px;flex:0 0 auto">
+          <i class="fa-solid fa-font"></i>
+          <input id="sbvMsg" type="text" maxlength="16" value="GROUP45 SECURITY">
+        </div>
+        <div class="toggle" id="sbvToggle">
+          <button data-box="std" class="on"><i class="fa-solid fa-cube"></i> Standard</button>
+          <button data-box="mod"><i class="fa-solid fa-wand-magic-sparkles"></i> Improved</button>
+        </div>
+        <button class="btn" onclick="sbvAll()"><i class="fa-solid fa-bolt"></i> Substitute All</button>
+      </div>
+      <div class="sbv-layout">
+        <div class="state-wrap"><h5>Input State (4×4)</h5><div class="state" id="sbvIn"></div></div>
+        <div class="state-wrap"><h5>S-Box · rows = x, cols = y</h5><div class="sbv-sbox" id="sbvSbox"></div></div>
+        <div class="state-wrap"><h5>Output State (4×4)</h5><div class="state" id="sbvOut"></div></div>
+      </div>
+      <div class="sim-desc" id="sbvDesc">Click any byte in the Input State to substitute it.</div>
+    </div>
+  </section>
+
   <!-- ===== CODE EXECUTION SIMULATOR ===== -->
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-code"></i></div>
-      <div><h2>2 · Code Execution Simulator</h2></div>
+      <div><h2>3 · Code Execution Simulator</h2></div>
     </div>
     <p class="sub">Step through the real S-Box algorithm line by line and watch the variables update — like a debugger.</p>
     <div class="card">
@@ -258,7 +308,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-diagram-project"></i></div>
-      <div><h2>3 · System Diagram</h2></div>
+      <div><h2>4 · System Diagram</h2></div>
     </div>
     <p class="sub">How each byte is transformed. Both designs share the same 2 steps — only the polynomial changes.</p>
     <div class="grid2">
@@ -291,7 +341,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-      <div><h2>4 · Live Byte Tracer</h2></div>
+      <div><h2>5 · Live Byte Tracer</h2></div>
     </div>
     <p class="sub">Type any byte (0–255) and watch it flow through both S-Boxes, step by step.</p>
     <div class="card">
@@ -327,7 +377,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-chart-column"></i></div>
-      <div><h2>5 · Cryptographic Score Card</h2></div>
+      <div><h2>6 · Cryptographic Score Card</h2></div>
     </div>
     <p class="sub">Computed live in your browser. ↑ higher is better, ↓ lower is better.</p>
     <div class="card">
@@ -349,7 +399,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-table-cells"></i></div>
-      <div><h2>6 · The Actual S-Box Tables</h2></div>
+      <div><h2>7 · The Actual S-Box Tables</h2></div>
     </div>
     <p class="sub">256 substitution values each. Orange cells = where the improved table differs from AES.</p>
     <div class="grid2">
@@ -362,7 +412,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-flask-vial"></i></div>
-      <div><h2>7 · The Proof</h2></div>
+      <div><h2>8 · The Proof</h2></div>
     </div>
     <p class="sub">Sweep all 30 irreducible polynomials to prove nonlinearity can't be beaten, but SAC can.</p>
     <div class="card explain">
@@ -376,7 +426,7 @@
   <section data-aos="fade-up">
     <div class="sec-head">
       <div class="sec-ico"><i class="fa-solid fa-lightbulb"></i></div>
-      <div><h2>8 · What This Project Does</h2></div>
+      <div><h2>9 · What This Project Does</h2></div>
     </div>
     <div class="card explain">
       <p><b>The S-Box</b> is a tiny lookup table inside AES — a secret substitution alphabet. Put in a byte, get a scrambled byte out. If it's weak, all of AES is weak.</p>
@@ -513,6 +563,63 @@ function runProof(){
     ].join('\n');
   },60);
 }
+
+/* ============ SubBytes visualization ============ */
+const hx2=v=>v.toString(16).toUpperCase().padStart(2,'0');
+let sbvBox='std', sbvState=[], sbvOutArr=new Array(16).fill(null);
+function sbvBoxArr(){return sbvBox==='std'?stdBox:modBox;}
+function sbvBuildState(){
+  const t=(document.getElementById('sbvMsg').value||'GROUP45 SECURITY').padEnd(16,' ').slice(0,16);
+  sbvState=[...t].map(c=>c.charCodeAt(0)&0xFF);
+  sbvOutArr=new Array(16).fill(null);
+}
+function sbvRenderSbox(){
+  let h='<div class="c hdr"></div>';
+  for(let c=0;c<16;c++)h+=`<div class="c hdr">${c.toString(16).toUpperCase()}</div>`;
+  const box=sbvBoxArr();
+  for(let r=0;r<16;r++){
+    h+=`<div class="c hdr">${r.toString(16).toUpperCase()}</div>`;
+    for(let c=0;c<16;c++)h+=`<div class="c" data-r="${r}" data-c="${c}">${hx2(box[r*16+c])}</div>`;
+  }
+  document.getElementById('sbvSbox').innerHTML=h;
+}
+function sbvRenderIn(){
+  let h='';
+  sbvState.forEach((b,k)=>h+=`<div class="state-cell in" data-k="${k}" onclick="sbvSelect(${k})">${hx2(b)}</div>`);
+  document.getElementById('sbvIn').innerHTML=h;
+}
+function sbvRenderOut(){
+  let h='';
+  for(let k=0;k<16;k++){const v=sbvOutArr[k];h+=`<div class="state-cell out${v===null?' empty':''}">${v===null?'·':hx2(v)}</div>`;}
+  document.getElementById('sbvOut').innerHTML=h;
+}
+function sbvClearHl(){
+  document.querySelectorAll('#sbvSbox .c').forEach(el=>el.classList.remove('hl-row','hl-col','hl-cell'));
+  document.querySelectorAll('#sbvIn .state-cell').forEach(el=>el.classList.remove('sel'));
+}
+function sbvSelect(k){
+  const b=sbvState[k], r=b>>4, c=b&0xF, box=sbvBoxArr();
+  sbvClearHl();
+  document.querySelectorAll(`#sbvSbox .c[data-r="${r}"]`).forEach(el=>el.classList.add('hl-row'));
+  document.querySelectorAll(`#sbvSbox .c[data-c="${c}"]`).forEach(el=>el.classList.add('hl-col'));
+  const cell=document.querySelector(`#sbvSbox .c[data-r="${r}"][data-c="${c}"]`); if(cell)cell.classList.add('hl-cell');
+  const inc=document.querySelector(`#sbvIn .state-cell[data-k="${k}"]`); if(inc)inc.classList.add('sel');
+  sbvOutArr[k]=box[b]; sbvRenderOut();
+  document.getElementById('sbvDesc').innerHTML=`Input byte <b>${hx(b)}</b> → row x = <b style="color:var(--blue)">${r.toString(16).toUpperCase()}</b>, col y = <b style="color:var(--purple)">${c.toString(16).toUpperCase()}</b> → S-Box value <b style="color:var(--orange)">${hx(box[b])}</b>.`;
+}
+function sbvAll(){
+  const box=sbvBoxArr();
+  for(let k=0;k<16;k++)sbvOutArr[k]=box[sbvState[k]];
+  sbvClearHl(); sbvRenderOut();
+  document.getElementById('sbvDesc').textContent='All 16 bytes substituted through the S-Box — this is one SubBytes step of AES.';
+}
+function sbvReset(){sbvBuildState();sbvRenderIn();sbvRenderSbox();sbvRenderOut();sbvClearHl();document.getElementById('sbvDesc').innerHTML='Click any byte in the Input State to substitute it.';}
+document.querySelectorAll('#sbvToggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#sbvToggle button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); sbvBox=b.dataset.box; sbvReset();
+}));
+document.getElementById('sbvMsg').addEventListener('input',sbvReset);
+sbvReset();
 
 /* ============ Code execution simulator ============ */
 const SIM_LINES=[

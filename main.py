@@ -1,11 +1,4 @@
-"""
-main.py
--------
-Builds the standard AES S-Box and the improved S-Box, evaluates both against the
-core cryptographic metrics, and prints a side-by-side comparison.
 
-Run:  python main.py
-"""
 
 import time
 
@@ -45,7 +38,7 @@ def print_sbox(name, sbox):
 
 
 def evaluate_and_print(name, sbox):
-    """Compute and print all metrics for one S-Box."""
+    
     print(f"\n{'=' * 40}")
     print(f"--- {name} Evaluation ---")
     print(f"{'=' * 40}")
